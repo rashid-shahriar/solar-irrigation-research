@@ -17,7 +17,7 @@ Dry-season Boro rice accounts for the majority of agricultural groundwater extra
 
 Recent empirical evidence underscores that solar irrigation impacts depend strongly on institutional and operational management. Alam et al. (2025) compared diesel and solar fee-for-service Boro rice plots in Bangladesh and found no statistically significant difference in plot-level water application (`694–1,014 mm` on solar plots vs. `663–775 mm` on diesel plots) and minimal short-term regional aquifer impact under controlled supply, while warning that unrestrained expansion of irrigated area or water intensity would heighten future groundwater risk. They recommended volumetric limits and water-saving practices such as Alternate Wetting and Drying (AWD). Rather than claiming that solar pumps inherently save or harm groundwater, planning tools are needed to size and operate solar systems within explicit water-demand and groundwater-abstraction constraints.
 
-Previous modelling studies address parts of this challenge in isolation. Zuffinetti et al. (2026) coupled hourly photovoltaic (PV) power generation with transient Theis wellbore hydraulics and trained two-stage machine-learning (ML) emulators achieving `>1,500×` speed-up across Africa and the Indian Indo-Gangetic Basin—yet their open dataset leaves Bangladesh unmodelled and omits crop irrigation demand, water storage, lifecycle cost, multiobjective optimization, and seasonal abstraction caps. Meunier et al. (2025) developed predictive optimal control (POWEIr) for solar drip irrigation, and a recent *Scientific Reports* (2026) study optimized standalone PV pumping cost and storage reliability, but neither couples regional Barind groundwater-level dynamics with seasonal rice irrigation caps, explainable ML surrogates, and multi-year climate stress testing.
+Previous modelling studies address parts of this challenge in isolation. Zuffinetti et al. (2026) coupled hourly photovoltaic (PV) power generation with transient Theis wellbore hydraulics and trained two-stage machine-learning (ML) emulators achieving `>1,500×` speed-up across Africa and the Indian Indo-Gangetic Basin—yet their open dataset leaves Bangladesh unmodelled and omits crop irrigation demand, water storage, lifecycle cost, multiobjective optimization, and seasonal abstraction caps. Sheline et al. (2025) developed predictive optimal control (POWEIr) for solar drip irrigation, and Demirci et al. (2026) optimized standalone PV pumping cost and storage reliability, but neither couples regional Barind groundwater-level dynamics with seasonal rice irrigation caps, explainable ML surrogates, and multi-year climate stress testing.
 
 To bridge these gaps, this simulation-based study connects four components in one reproducible planning framework:
 1. **Crop-water modelling:** Daily FAO-56 Penman-Monteith Boro rice water balance (continuous flooding and Safe AWD) across 24 historical years (`2001–2024`), benchmarked against published Bangladesh solar Boro measurements.
@@ -102,3 +102,9 @@ Extending Zuffinetti et al.'s (2026) solar-pump model with Boro crop demand, sto
 ## Data and Code Availability
 
 All simulation code, configuration files, processed datasets, trained surrogates, and scripts to reproduce every table and figure are organized in `src/`, `configs/`, `data/processed/`, `models/`, and `figures/`. Public source data originate from NASA POWER, CUAHSI HydroShare (Jameel et al., 2022), Copernicus DEM, and Zenodo record `17961240` (Zuffinetti et al., 2026, CC-BY 4.0).
+
+---
+
+## References
+
+See the complete verified bibliography (papers, reference manuals/books, and datasets) in [references.md](file:///home/rashid/personal/research/version-1/docs/references.md).

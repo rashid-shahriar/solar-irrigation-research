@@ -26,7 +26,7 @@ DOI: https://doi.org/10.1038/s44221-025-00534-4
 - **What is missing (our gap):** No engineering sizing framework, storage optimization, or ML surrogate to design systems under those recommended caps.
 
 ### Reference 3 — Solar irrigation predictive control
-**Meunier et al. (2025).** Designing a predictive optimal water and energy irrigation (POWEIr) controller for solar-powered drip irrigation systems in resource-constrained contexts.  
+**Sheline et al. (2025).** *(listed as Meunier et al. in Plan.pdf)* Designing a predictive optimal water and energy irrigation (POWEIr) controller for solar-powered drip irrigation systems in resource-constrained contexts.  
 *Applied Energy*, 377, 124107.  
 DOI: https://doi.org/10.1016/j.apenergy.2024.124107
 
@@ -34,7 +34,7 @@ DOI: https://doi.org/10.1016/j.apenergy.2024.124107
 - **What is missing (our gap):** Focuses on drip scheduling/control rather than Barind Boro rice planning, seasonal groundwater caps, or multiobjective sizing.
 
 ### Reference 4 — Reliability-constrained PV pump sizing
-**Scientific Reports (2026).** Reliability-constrained cost optimization of standalone photovoltaic water pumping systems under time-structured irrigation demand.  
+**Demirci et al. (2026).** Reliability-constrained cost optimization of standalone photovoltaic water pumping systems under time-structured irrigation demand.  
 *Scientific Reports*.  
 DOI: https://doi.org/10.1038/s41598-026-65280-3
 
