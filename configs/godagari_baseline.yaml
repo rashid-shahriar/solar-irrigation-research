@@ -1,0 +1,91 @@
+# Baseline configuration for High Barind pilot site: Godagari, Rajshahi
+site:
+  name: "Godagari (High Barind)"
+  station_id: "GT8134029"
+  district: "Rajshahi"
+  upazila: "Godagari"
+  latitude: 24.53
+  longitude: 88.41
+  dem_elevation_m: 34.0  # Copernicus DEM 90m via Open-Meteo Elevation API
+
+aquifer:
+  # Baseline regional values from MacDonald et al. (2016) bundled in Zuffinetti et al. (2026)
+  saturated_thickness_m: 200.0
+  specific_yield: 0.14          # range 0.04 - 0.20
+  transmissivity_m2_s: 0.138889 # 12,000 m2/day (K=60 m/d * 200 m)
+  gw_trend_m_per_yr: -0.12      # MacDonald et al. (2016) Rajshahi district trend
+
+pv_pump:
+  # Default system parameters from Zuffinetti et al. (2026) Main_GWPS_model.py
+  ppeak_w_list: [1000, 3000, 5000, 10000]
+  eta_motor_pump: 0.35
+  pmp0_fraction: 0.20           # minimum starting power = 0.20 * Ppeak
+  gamma_per_c: -0.004           # PV temperature coefficient (-0.4 %/C)
+  noct_c: 44.0
+  borehole_radius_m: 0.10
+  junction_loss_k: 1.7e4        # s2/m5
+  borehole_loss_beta: 5.0e4     # s2/m5
+  pipe_loss_nu: 8.9e2           # s2/m6
+  time_step_min: 60
+  shutdown_dt_min: 60
+  albedo: 0.20
+
+simulation:
+  year: 2024
+  boro_months: [1, 2, 3, 4, 5]  # Typical Boro rice season (Jan-May)
+
+crop_boro:
+  # FAO-56 (Allen et al., 1998) & Bangladesh Boro rice literature (BRRI / Shahid 2011 / Alam et al. 2025)
+  land_prep_days: 10            # Jan 5 - Jan 14
+  land_prep_water_mm: 150.0     # Saturation + puddling requirement (15 mm/day)
+  transplant_month: 1
+  transplant_day: 15
+  stage_days:
+    initial: 25
+    development: 30
+    mid: 40
+    late: 25                    # Total main field = 120 days (Jan 15 - May 14)
+  kc:
+    initial: 1.05
+    mid: 1.20
+    end: 0.75
+  percolation_mm_day: 2.0       # Barind heavy clay terrace seepage + percolation
+  bund_height_mm: 75.0          # Maximum paddy bund storage
+  target_ponding_mm: 30.0       # Target standing water depth during ponded phase
+  trigger_ponding_mm: 29.9      # Daily top-up irrigation schedule (avoids artificial 4-day demand spikes)
+  terminal_drain_days: 10       # No irrigation / ponding in last 10 days before harvest
+  field_application_eff: 0.85   # Buried uPVC / piped smallholder distribution efficiency
+
+system_defaults:
+  command_area_ha: 1.0          # Reference 1-hectare Boro plot/block
+  pv_peak_w: 3000.0
+  pump_rated_w: 3000.0
+  tank_volume_m3: 60.0          # ~1 day peak Boro demand buffered in surface tank
+  auto_shutoff_when_full: true
+
+groundwater_scenarios:
+  # Depth-to-water offset (m) + seasonal abstraction cap (mm over command area)
+  # Baseline uses Jameel et al. (2022) observed seasonal DTW curve; medium/high reflect multi-decade decline
+  low_stress:
+    dtw_offset_m: 0.0
+    abstraction_cap_mm: 1000.0
+  medium_stress:
+    dtw_offset_m: 3.0
+    abstraction_cap_mm: 850.0
+  high_stress:
+    dtw_offset_m: 6.0
+    abstraction_cap_mm: 700.0
+
+economics:
+  # Transparent Bangladesh/South Asia SIP cost assumptions (IRENA / IDCOL / published SIP studies, USD)
+  discount_rate: 0.06
+  project_life_yr: 20
+  pv_capex_per_w: 0.45          # PV modules + mounting structure ($450/kWp)
+  pv_life_yr: 20
+  pump_capex_per_w: 0.55        # Submersible solar pump + VFD/MPPT controller
+  pump_life_yr: 10              # 1 replacement at year 10
+  tank_capex_per_m3: 45.0       # Brick/concrete or geomembrane-lined storage tank ($45/m3)
+  tank_life_yr: 20
+  borehole_fixed_capex: 1200.0  # Existing/shared borehole + piping + installation
+  om_fraction_of_capex: 0.02    # 2% of initial CAPEX per year
+

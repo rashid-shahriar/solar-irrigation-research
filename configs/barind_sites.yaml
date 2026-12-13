@@ -1,0 +1,38 @@
+# Three representative High Barind study sites across Rajshahi, Chapainawabganj, and Naogaon
+sites:
+  godagari:
+    name: "Godagari (Rajshahi)"
+    station_id: "GT8134029"
+    district: "Rajshahi"
+    upazila: "Godagari"
+    latitude: 24.53
+    longitude: 88.41
+    dem_elevation_m: 34.0
+    gw_trend_m_per_yr: -0.12
+
+  nachole:
+    name: "Nachole (Chapainawabganj)"
+    station_id: "GT7056006"
+    district: "Chapainawabganj"
+    upazila: "Nachole"
+    latitude: 24.68
+    longitude: 88.43
+    dem_elevation_m: 36.0
+    gw_trend_m_per_yr: -0.14
+
+  sapahar:
+    name: "Sapahar (Naogaon)"
+    station_id: "GT6486051"
+    district: "Naogaon"
+    upazila: "Sapahar"
+    latitude: 25.10
+    longitude: 88.57
+    dem_elevation_m: 39.0
+    gw_trend_m_per_yr: -0.12
+
+years:
+  daily_start: 2001
+  daily_end: 2024
+  hourly_years: [2006, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024]
+  train_years: [2006, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021]
+  test_years: [2022, 2023, 2024]
