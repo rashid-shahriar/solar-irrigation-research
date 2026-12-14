@@ -5,6 +5,7 @@
 
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+import argparse
 import time
 import matplotlib
 matplotlib.use("Agg")
@@ -132,9 +133,8 @@ def _run_sample(sample: dict) -> dict:
     }
 
 
-def main() -> None:
-    cfg_base = yaml.safe_load((ROOT / "configs" / "godagari_baseline.yaml").read_text())
-    sites_cfg = yaml.safe_load((ROOT / "configs" / "barind_sites.yaml").read_text())
+def simulate_dataset(cfg_base: dict, sites_cfg: dict) -> pd.DataFrame:
+    """Run 1,950 LHS simulations from scratch (requires cached or downloaded NASA POWER weather)."""
     site_keys = list(sites_cfg["sites"].keys())
     train_years = sites_cfg["years"]["train_years"]
     test_years = sites_cfg["years"]["test_years"]
@@ -164,9 +164,23 @@ def main() -> None:
     ) as pool:
         df = pd.DataFrame(list(pool.map(_run_sample, samples, chunksize=25)))
     print(f"Simulated {len(df)} runs in {time.perf_counter() - t0:.1f} s")
+    return df
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Train and explain 2-target solar-water XGBoost models.")
+    parser.add_argument("--simulate", action="store_true", help="Re-run all 1,950 physics simulations first.")
+    args = parser.parse_args()
 
     out_csv = ROOT / "data" / "processed" / "simple_solar_water_dataset.csv"
-    df.to_csv(out_csv, index=False)
+    if args.simulate or not out_csv.exists():
+        cfg_base = yaml.safe_load((ROOT / "configs" / "godagari_baseline.yaml").read_text())
+        sites_cfg = yaml.safe_load((ROOT / "configs" / "barind_sites.yaml").read_text())
+        df = simulate_dataset(cfg_base, sites_cfg)
+        df.to_csv(out_csv, index=False)
+    else:
+        df = pd.read_csv(out_csv)
+        print(f"Loaded {len(df)} rows from {out_csv.name}")
 
     train_df = df[df["split"] == "train"].reset_index(drop=True)
     test_df = df[df["split"] == "test"].reset_index(drop=True)

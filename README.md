@@ -1,24 +1,22 @@
 # Solar Electricity Efficiency & Water Sustainability (Barind, Bangladesh)
 
-Clean, minimal simulation and ML workflow studying the trade-off between **solar electricity utilization (`%`)** and **groundwater-constrained Boro rice irrigation reliability** across three High Barind districts in northwest Bangladesh (**Godagari–Rajshahi**, **Nachole–Chapainawabganj**, and **Sapahar–Naogaon**).
+Minimal, lightweight (~1.9 MB) workflow studying the trade-off between **solar electricity utilization (`%`)** and **groundwater-constrained Boro rice irrigation reliability** across three High Barind districts in northwest Bangladesh (**Godagari–Rajshahi**, **Nachole–Chapainawabganj**, and **Sapahar–Naogaon**).
 
 ## Structure
 
 - `configs/` — Site coordinates (`barind_sites.yaml`) and baseline aquifer, crop, PV/pump, and groundwater scenario settings (`godagari_baseline.yaml`)
-- `src/` — Minimal pipeline:
-  - `climate.py` — NASA POWER daily (2001–2024) & hourly (2006, 2013–2024) loader + `pvlib` POA irradiance
-  - `cropwater.py` — FAO-56 Penman-Monteith ET₀ & Boro rice paddy water balance
-  - `simulator.py` — Coupled hourly PV–pump–Theis–tank–crop–groundwater cap simulator (tracks `solar_utilization_pct` & `reliability`)
-  - `prepare_multisite_data.py` — Extracts 3-site depth-to-water and caches climate data
-  - `simple_solar_water.py` — Runs 1,950 LHS simulations, trains XGBoost models on held-out `2022–2024`, and plots SHAP & trade-offs
+- `src/`
+  - `simple_solar_water.py` — Trains XGBoost models on `simple_solar_water_dataset.csv` (`2022–2024` held-out test) and generates SHAP & trade-off plots (pass `--simulate` to re-run all 1,950 physics simulations from scratch after `prepare_multisite_data.py`)
+  - `simulator.py`, `cropwater.py`, `climate.py`, `prepare_multisite_data.py` — Coupled FAO-56 + PV–Theis–tank–groundwater cap simulator and NASA POWER data downloader
 - `data/`
-  - `raw/` — BWDB well records (Jameel et al., 2022) and NASA POWER climate JSONs
+  - `raw/groundwater_jameel2022/` — BWDB 2000–2014 monthly groundwater levels (Jameel et al., 2022)
+  - `processed/barind_3sites_monthly_dtw.csv` — Cleaned 3-site depth-to-water table
   - `processed/simple_solar_water_dataset.csv` — Main dataset (`1,950` rows: 13 `X` inputs + `solar_utilization_pct` & `reliability`)
   - `processed/simple_solar_water_shap.csv` — SHAP feature importance shares
 - `figures/`
   - `simple_solar_vs_water_tradeoff.png` — Solar electricity utilization vs. irrigation reliability + held-out parity
   - `simple_shap_solar_utilization.png` — SHAP feature drivers of solar electricity utilization
-- `references/zuffinetti2026/` — Extracted PV–Theis physics module & regional aquifer layers (Zenodo `17961240`, CC-BY 4.0)
+- `references/zuffinetti2026/` — Zuffinetti et al. (2026) `GWPS_models` physics module & README (Zenodo `17961240`, CC-BY 4.0)
 
 ## Quick Start
 
@@ -27,5 +25,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
+# Train XGBoost + generate SHAP & trade-off plots directly from the dataset (~2 s)
 python src/simple_solar_water.py
+
+# Optional: re-download NASA POWER weather and re-run all 1,950 simulations from scratch
+python src/prepare_multisite_data.py
+python src/simple_solar_water.py --simulate
 ```
