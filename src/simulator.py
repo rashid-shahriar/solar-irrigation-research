@@ -2,7 +2,6 @@
 
 from dataclasses import dataclass
 from pathlib import Path
-import sys
 import numpy as np
 from numpy.polynomial.polynomial import Polynomial
 import pandas as pd
@@ -13,9 +12,6 @@ from climate import CLIMATE_DIR, fetch_nasa_power_daily, fetch_nasa_power_hourly
 from cropwater import compute_fao56_et0, simulate_boro_demand_year
 
 ROOT = Path(__file__).resolve().parent.parent
-ZUFF_DIR = ROOT / "references" / "zuffinetti2026" / "Code_python" / "GWPS_models"
-sys.path.insert(0, str(ZUFF_DIR))
-from quadratic_losses import quadratic_losses  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -124,12 +120,8 @@ def simulate_season(
     sy = float(aq["specific_yield"])
     rb = float(pv_cfg["borehole_radius_m"])
     beta = float(pv_cfg["borehole_loss_beta"])
-    lam = float(quadratic_losses(
-        np.array([[hmp]], dtype=float),
-        np.array([[float(pv_cfg["pipe_loss_nu"])]], dtype=float),
-        np.array([[float(pv_cfg["junction_loss_k"])]], dtype=float),
-        np.array([[beta]], dtype=float),
-    )[0, 0])
+    # Quadratic hydraulic losses coefficient (Zuffinetti et al., 2026, quadratic_losses.py)
+    lam = float(pv_cfg["pipe_loss_nu"]) * hmp + float(pv_cfg["junction_loss_k"]) + beta
 
     eta_pump = float(pv_cfg["eta_motor_pump"])
     p_hyd, p_pv_dc = compute_pv_pump_power(

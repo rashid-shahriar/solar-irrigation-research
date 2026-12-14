@@ -16,7 +16,8 @@ Minimal, lightweight (~1.9 MB) workflow studying the trade-off between **solar e
 - `figures/`
   - `simple_solar_vs_water_tradeoff.png` — Solar electricity utilization vs. irrigation reliability + held-out parity
   - `simple_shap_solar_utilization.png` — SHAP feature drivers of solar electricity utilization
-- `references/zuffinetti2026/` — Zuffinetti et al. (2026) `GWPS_models` physics module & README (Zenodo `17961240`, CC-BY 4.0)
+
+*(PV–Theis pump equations adapted from Zuffinetti et al., 2026, Zenodo `17961240`, CC-BY 4.0.)*
 
 ## Quick Start
 
