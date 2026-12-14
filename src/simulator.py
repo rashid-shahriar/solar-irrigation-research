@@ -57,7 +57,8 @@ def compute_pv_pump_power(
     ppeak_w: float,
     pump_rated_w: float,
     pv_cfg: dict,
-) -> np.ndarray:
+    return_pv_dc: bool = False,
+) -> np.ndarray | tuple[np.ndarray, np.ndarray]:
     """Compute hourly hydraulic-equivalent electrical power (W) supplied to the motor-pump."""
     gamma = float(pv_cfg["gamma_per_c"])
     noct = float(pv_cfg["noct_c"])
@@ -65,9 +66,12 @@ def compute_pv_pump_power(
     pmp0 = float(pv_cfg["pmp0_fraction"]) * pump_rated_w
 
     t_cell = temp_c + ((noct - 20.0) / 800.0) * gpv_w_m2
-    p_pv_dc = gpv_w_m2 * ppeak_w * (1.0 + gamma * (t_cell - 25.0)) / 1000.0
-    p_avail = np.minimum(np.maximum(p_pv_dc, 0.0), pump_rated_w)
-    return np.where(p_avail <= pmp0, 0.0, p_avail * eta)
+    p_pv_dc = np.maximum(gpv_w_m2 * ppeak_w * (1.0 + gamma * (t_cell - 25.0)) / 1000.0, 0.0)
+    p_avail = np.minimum(p_pv_dc, pump_rated_w)
+    p_hyd = np.where(p_avail <= pmp0, 0.0, p_avail * eta)
+    if return_pv_dc:
+        return p_hyd, p_pv_dc
+    return p_hyd
 
 
 def precompute_well_function(n_steps: int, time_step_min: int, rb: float, sy: float, t_m2_s: float) -> np.ndarray:
@@ -127,10 +131,13 @@ def simulate_season(
         np.array([[beta]], dtype=float),
     )[0, 0])
 
-    p_hyd = compute_pv_pump_power(
+    eta_pump = float(pv_cfg["eta_motor_pump"])
+    p_hyd, p_pv_dc = compute_pv_pump_power(
         met_win["gpv_w_m2"].to_numpy(), met_win["temp_c"].to_numpy(),
-        design.ppeak_w, design.pump_rated_w, pv_cfg,
+        design.ppeak_w, design.pump_rated_w, pv_cfg, return_pv_dc=True,
     )
+    pv_potential_kwh = float(p_pv_dc.sum() / 1000.0)
+    pv_used_kwh = 0.0
 
     time_step_min = int(pv_cfg["time_step_min"])
     dt_min = int(pv_cfg["shutdown_dt_min"])
@@ -205,7 +212,8 @@ def simulate_season(
                 shutdown_until = t + shut_steps - 1
                 stop_steps += shut_steps
 
-        pumped_m3 = q_t * 3600.0
+        orig_pumped_m3 = q_t * 3600.0
+        pumped_m3 = orig_pumped_m3
         if cum_pump_m3 + pumped_m3 > cap_m3:
             pumped_m3 = max(0.0, cap_m3 - cum_pump_m3)
             q_t = pumped_m3 / 3600.0
@@ -213,6 +221,9 @@ def simulate_season(
         if auto_shutoff and pumped_m3 > eff_headroom:
             pumped_m3 = max(0.0, eff_headroom)
             q_t = pumped_m3 / 3600.0
+
+        if orig_pumped_m3 > 0.0 and pumped_m3 > 0.0:
+            pv_used_kwh += (p_loop / max(eta_pump, 1e-6)) * (pumped_m3 / orig_pumped_m3) / 1000.0
 
         q_arr[t] = q_t
         cum_pump_m3 += pumped_m3
@@ -269,6 +280,9 @@ def simulate_season(
         "well_stop_hrs": stop_steps,
         "tank_full_hrs": tank_full_hours,
         "cap_stop_hrs": cap_stop_hours,
+        "pv_potential_kwh": round(pv_potential_kwh, 1),
+        "pv_used_kwh": round(pv_used_kwh, 1),
+        "solar_utilization_pct": round(100.0 * pv_used_kwh / pv_potential_kwh, 2) if pv_potential_kwh > 0 else 0.0,
         **costs,
     }
 
