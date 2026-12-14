@@ -12,17 +12,62 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import shap
+from scipy.stats import qmc
 from sklearn.metrics import mean_absolute_error, r2_score, root_mean_squared_error
 from xgboost import XGBRegressor
 import yaml
 
 from cropwater import simulate_boro_demand_year
-from generate_dataset import make_lhs_samples
 from simulator import Design, simulate_season
-from train_surrogate import FEATURES
 
 ROOT = Path(__file__).resolve().parent.parent
 _STATE: dict = {}
+
+FEATURES = [
+    "ppeak_w",
+    "pump_rated_w",
+    "tank_volume_m3",
+    "area_ha",
+    "boro_mean_dtw_m",
+    "dtw_apr_m",
+    "abstraction_cap_mm",
+    "boro_mean_gpv_w_m2",
+    "boro_solar_kwh_m2",
+    "boro_mean_temp_c",
+    "boro_rain_mm",
+    "boro_et0_mm",
+    "demand_mm",
+]
+
+
+def make_lhs_samples(n: int, years: list[int], sites: list[str], split: str, seed: int) -> list[dict]:
+    """Sample 6 continuous design/groundwater variables via Latin Hypercube Sampling."""
+    sampler = qmc.LatinHypercube(d=6, seed=seed)
+    u = sampler.random(n=n)
+    l_bounds = [1500.0, 0.45, 0.0, 0.5, 0.0, 500.0]
+    u_bounds = [10000.0, 1.15, 150.0, 2.5, 8.0, 1300.0]
+    scaled = qmc.scale(u, l_bounds, u_bounds)
+
+    rng = np.random.default_rng(seed)
+    site_idx = rng.integers(0, len(sites), size=n)
+    year_idx = rng.integers(0, len(years), size=n)
+
+    samples = []
+    for i in range(n):
+        ppeak = round(float(scaled[i, 0]), 1)
+        pump_w = round(float(np.clip(ppeak * scaled[i, 1], 1000.0, 8000.0)), 1)
+        samples.append({
+            "split": split,
+            "site_key": sites[int(site_idx[i])],
+            "year": int(years[int(year_idx[i])]),
+            "ppeak_w": ppeak,
+            "pump_rated_w": pump_w,
+            "tank_volume_m3": round(float(scaled[i, 2]), 2),
+            "area_ha": round(float(scaled[i, 3]), 3),
+            "dtw_offset_m": round(float(scaled[i, 4]), 3),
+            "abstraction_cap_mm": round(float(scaled[i, 5]), 1),
+        })
+    return samples
 
 
 def _init_worker(cfg_base, site_dtw, hourly_paths, crop_by_site_year):
